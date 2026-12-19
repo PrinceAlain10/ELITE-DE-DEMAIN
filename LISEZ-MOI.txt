@@ -1,0 +1,18 @@
+ENA RÉUSSITE CI — Cycle supérieur
+
+Contenu :
+- Cours introductifs et fiches de notions
+- QCM avec corrections
+- Examen blanc chronométré
+- Programme de travail sur 4 semaines
+- Sauvegarde locale de la progression sur l'appareil
+
+Pour tester :
+Ouvrir index.html dans un navigateur moderne.
+
+Pour installer comme application (PWA) :
+Le dossier doit être publié sur un hébergement HTTPS. Ouvrir ensuite l'adresse dans Chrome Android, menu ⋮ > Installer l'application / Ajouter à l'écran d'accueil.
+Un simple fichier ouvert localement ne peut pas être installé comme PWA et le mode hors connexion nécessite la première visite en ligne.
+
+Important :
+Application indépendante, non affiliée à l'ENA. Les cours et questions sont pédagogiques et ne constituent pas le programme officiel. Vérifier l'avis de concours, les conditions, les épreuves et les dates auprès de l'ENA et du Ministère de la Fonction publique.
