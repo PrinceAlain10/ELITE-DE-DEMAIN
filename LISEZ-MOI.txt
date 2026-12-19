@@ -1,18 +1,15 @@
-ENA RÉUSSITE CI — Cycle supérieur
+ELITE DE DEMAIN — Version 2
 
-Contenu :
-- Cours introductifs et fiches de notions
-- QCM avec corrections
-- Examen blanc chronométré
-- Programme de travail sur 4 semaines
-- Sauvegarde locale de la progression sur l'appareil
+Cette version remplace ENA RÉUSSITE CI et adopte une interface bleu, rouge et vert.
+Elle comprend des fiches synthétiques tirées du support de droit administratif ENA 2026 transmis par l'utilisateur, un espace de méthodologie juridique, un QCM de révision et un programme de 4 semaines.
 
-Pour tester :
-Ouvrir index.html dans un navigateur moderne.
+Mise à jour GitHub depuis Android :
+1. Ouvrir le dépôt contenant l'application.
+2. Ouvrir chaque fichier puis utiliser le crayon Edit ou Add file > Upload files.
+3. Remplacer index.html, manifest.webmanifest, sw.js et icon.svg par les fichiers de cette archive.
+4. Commit changes sur la branche main.
+5. GitHub Pages publiera la mise à jour à la même adresse.
+6. Sur Android, ouvrir le site dans Chrome et actualiser. Si l'ancienne version persiste, fermer l'application puis vider le cache du site ou patienter quelques instants.
 
-Pour installer comme application (PWA) :
-Le dossier doit être publié sur un hébergement HTTPS. Ouvrir ensuite l'adresse dans Chrome Android, menu ⋮ > Installer l'application / Ajouter à l'écran d'accueil.
-Un simple fichier ouvert localement ne peut pas être installé comme PWA et le mode hors connexion nécessite la première visite en ligne.
-
-Important :
-Application indépendante, non affiliée à l'ENA. Les cours et questions sont pédagogiques et ne constituent pas le programme officiel. Vérifier l'avis de concours, les conditions, les épreuves et les dates auprès de l'ENA et du Ministère de la Fonction publique.
+Note pédagogique :
+Le contenu est une synthèse d'étude et non une reproduction intégrale du PDF. Vérifier les textes, délais, articles et règles en vigueur auprès des sources officielles ivoiriennes. Application indépendante, non affiliée à l'ENA.
