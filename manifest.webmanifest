@@ -2,7 +2,7 @@
  "id": "./",
  "name": "Élite de Demain",
  "short_name": "Élite Demain",
- "description": "Préparation aux épreuves de présélection des concours de l'ENA de Côte d'Ivoire.",
+ "description": "Préparation aux phases de présélection et d’admissibilité des concours de l’ENA de Côte d’Ivoire, avec cours vidéo et audio.",
  "lang": "fr-CI",
  "start_url": "./",
  "scope": "./",
