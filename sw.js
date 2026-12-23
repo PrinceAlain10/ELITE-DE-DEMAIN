@@ -1,5 +1,5 @@
-const CACHE='elite-demain-v12';
-const FILES=['./','./index.html','./questions.js','./francais.js','./francais2.js','./anglais.js','./culture.js','./figures.js','./explications.js','./manifest.webmanifest','./icone-192.png','./icone-512.png','./icone-masque-512.png','./elite-de-demain-accueil.webp'];
+const CACHE='elite-demain-v14';
+const FILES=['./','./index.html','./questions.js','./francais.js','./francais2.js','./anglais.js','./culture.js','./figures.js','./explications.js','./pieges.js','./pieges2.js','./manifest.webmanifest','./icone-192.png','./icone-512.png','./icone-masque-512.png','./elite-de-demain-accueil.webp'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('elite-demain-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // Réseau d'abord (les mises à jour arrivent), cache si hors ligne
