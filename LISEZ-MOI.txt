@@ -4,7 +4,7 @@ Identité : ELITE DE DEMAIN dans la page et ELITE DEMAIN sous l'icône PWA. Pale
 
 Pour remplacer l'ancien nom ENA RÉUSSITE sur Android : supprimer l'ancien raccourci/application, publier les nouveaux fichiers sur GitHub Pages en remplaçant les anciens, ouvrir le site dans Chrome et réinstaller/ajouter à l'écran d'accueil. Android conserve parfois le nom d'une ancienne installation.
 
-État honnête : cette version garde le petit jeu de questions de démonstration (16 questions). Elle ne contient pas encore 600 questions par matière et par cycle. Le suivi est local. Le cache hors ligne fonctionne après publication HTTPS. La veille automatique d'actualité n'est pas connectée et demande un serveur planifié. Les figures avancées et les banques complètes restent à développer.
+État honnête : cette version garde le petit jeu de questions de démonstration (26 questions). Elle ne contient pas encore 600 questions par matière et par cycle. Le suivi est local. Le cache hors ligne fonctionne après publication HTTPS. La veille automatique d'actualité n'est pas connectée et demande un serveur planifié. Les figures avancées et les banques complètes restent à développer.
 
 
-Mise à jour visuelle : une bannière d’accueil présentant deux jeunes en tenue professionnelle avec le logo ENA fourni a été ajoutée dans assets/elite-de-demain-accueil.webp. Conservez le dossier assets lors de la publication sur GitHub Pages.
+Mise à jour visuelle : une bannière d’accueil présentant deux jeunes en tenue professionnelle avec le logo ENA fourni a été ajoutée dans elite-de-demain-accueil.webp, à la racine du dépôt.
