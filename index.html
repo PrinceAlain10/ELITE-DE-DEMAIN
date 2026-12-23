@@ -16,6 +16,7 @@ h1{font-family:Georgia,"Times New Roman",serif}h2{font-family:Georgia,"Times New
 #scores>.panel{--c:#1557c0;border-top:5px solid var(--c);margin:0}
 .option{border-width:2px;padding:14px}.option:hover:enabled{border-color:var(--b);background:#eef4ff}.correct{background:#e5f6ea;border-color:#178a3a}.wrong{background:#fdecec}
 footer{background:#0b1f4d;color:#dbe4ff}
+#feedback,#answers p{white-space:pre-line;line-height:1.6}
 </style></head><body><header><div style="display:flex;align-items:center;gap:13px"><img src="icone-192.png" alt="" width="56" height="56" style="border-radius:14px;border:2px solid #f2c14e"><div><h1 id="appBrand">Élite de Demain</h1><p>Préparation à la présélection — ENA Côte d'Ivoire</p></div></div><button id="install" type="button">Télécharger l’application</button><p id="installHelp" class="hidden" role="status"></p></header>
 <section class="hero" aria-label="Présentation d'Élite de Demain">
   <img src="elite-de-demain-accueil.webp" alt="Un jeune homme et une jeune femme souriants en costume, portant le logo de l’ENA Côte d’Ivoire, pour présenter Élite de Demain.">
@@ -27,7 +28,7 @@ footer{background:#0b1f4d;color:#dbe4ff}
 <section class="panel"><h2>Mon suivi</h2><p id="stats">Aucune séance terminée.</p><div id="scores" class="grid"></div></section>
 <section class="panel"><h2>Veille d'actualité</h2><p>La rubrique accueillera les actualités ivoiriennes, africaines et internationales, datées et sourcées. La mise à jour automatique nécessite un service distant sécurisé ; elle n'est pas encore connectée dans cette base.</p></section>
 <details class="panel"><summary>Personnaliser le nom affiché</summary><div class="row" style="margin-top:12px"><input id="brandInput" aria-label="Nom affiché" maxlength="32"><button id="saveBrand" class="primary" type="button">Appliquer le nom</button></div><small class="muted" id="brandStatus"></small></details></main><footer>Élite de Demain · Nouvelle base autonome · Vérifier les modalités officielles auprès de l'ENA.</footer>
-<script src="questions.js"></script><script src="francais.js"></script><script src="francais2.js"></script><script src="anglais.js"></script><script src="culture.js"></script><script src="figures.js"></script>
+<script src="questions.js"></script><script src="francais.js"></script><script src="francais2.js"></script><script src="anglais.js"></script><script src="culture.js"></script><script src="figures.js"></script><script src="explications.js"></script>
 <script>
 const B=[
 ['Français',1,'Dans « Les candidates ont répondu rapidement », quelle est la nature de rapidement ?',['Adverbe','Adjectif','Nom','Préposition'],0,'« Rapidement » précise la manière : c’est un adverbe.'],
@@ -47,6 +48,7 @@ const B=[
 ['Culture générale',2,'Où se trouve le siège de l’Union africaine ?',['Addis-Abeba','Abuja','Nairobi','Dakar'],0,'Le siège de l’Union africaine est à Addis-Abeba, en Éthiopie.']
 ];
 B.push(...genererQuestions(),...FRANCAIS,...FRANCAIS2,...ANGLAIS,...CULTURE,...FIGURES);
+B.forEach(q=>{if(['Français','Anglais','Figures logiques'].includes(q[0]))q[5]=expliquer(q)});
 const S=['Français','Anglais','Culture générale','Mathématiques','Logique','Figures logiques'];let list=[],i=0,score=0,chosen=null,timer=null,left=0,active='',exam=false,missed=[];
 const $=x=>document.getElementById(x);function mix(a){const b=[...a];for(let k=b.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[b[k],b[j]]=[b[j],b[k]]}return b}
 function stats(){try{return JSON.parse(localStorage.edd||'{"sessions":0,"right":0,"total":0,"by":{}}')}catch(e){return {sessions:0,right:0,total:0,by:{}}}}
