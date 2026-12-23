@@ -1,6 +1,6 @@
-ELITE DE DEMAIN — Version retouchée
+Élite de Demain — Version retouchée
 
-Identité : ELITE DE DEMAIN dans la page et ELITE DEMAIN sous l'icône PWA. Palette bleu nuit, bleu pétrole, vert et accent doré. Le champ Identité de l'application permet de personnaliser le nom dans l'en-tête.
+Identité : Élite de Demain dans la page et ELITE DEMAIN sous l'icône PWA. Palette bleu nuit, bleu pétrole, vert et accent doré. Le champ Identité de l'application permet de personnaliser le nom dans l'en-tête.
 
 Pour remplacer l'ancien nom ENA RÉUSSITE sur Android : supprimer l'ancien raccourci/application, publier les nouveaux fichiers sur GitHub Pages en remplaçant les anciens, ouvrir le site dans Chrome et réinstaller/ajouter à l'écran d'accueil. Android conserve parfois le nom d'une ancienne installation.
 
