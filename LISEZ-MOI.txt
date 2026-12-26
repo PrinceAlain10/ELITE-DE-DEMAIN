@@ -40,3 +40,9 @@ VERSION 18 — PROFESSEUR ORAL VOCAL
 - Questions lues à voix haute, réponses par microphone si le navigateur le permet, ou saisie au clavier.
 - Bilan indicatif fondé sur la longueur et la présence de mots-clés du support. Ce n’est pas une correction sémantique par IA distante.
 - La reconnaissance vocale peut nécessiter Internet et une autorisation microphone.
+
+
+VERSION 19 — CORRECTIONS
+- Tous les fichiers sont à la racine (aucun dossier).
+- Lecteur PDF intégré (PDF.js 3.11.174, licence Apache 2.0).
+- Mode hors ligne, défis, lecture audio, micro et actualités corrigés.
