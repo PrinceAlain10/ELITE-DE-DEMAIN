@@ -27,7 +27,7 @@ ADMISSIBILITE.forEach(c=>c.matieres.push({nom:'Sujet d’ordre général (SOG)',
  const cycleLabel=el('label','Cycle de préparation');cycleLabel.append(cycleSel);adm.append(cycleLabel);
  const subjects=el('div',undefined,'adm-subjects');subjects.id='admSubjects';adm.append(subjects);
  const workspace=el('section',undefined,'adm-workspace hidden');workspace.id='admWorkspace';adm.append(workspace);
- const tabs=el('div',undefined,'adm-tabs');['Cours original','Cours vidéo + audio','Exercices','Traitement IA'].forEach((t,i)=>{const b=el('button',t);b.type='button';b.dataset.tab=['cours','video','exercices','ia'][i];b.onclick=()=>setTab(b.dataset.tab);tabs.append(b)});
+ const tabs=el('div',undefined,'adm-tabs');['Cours original','Cours du professeur','Exercices','Traitement IA'].forEach((t,i)=>{const b=el('button',t);b.type='button';b.dataset.tab=['cours','video','exercices','ia'][i];b.onclick=()=>setTab(b.dataset.tab);tabs.append(b)});
  const content=el('div');content.id='admTabContent';workspace.append(tabs,content);
  let current=null,activeTab='cours',stopVideoPlayback=()=>{if('speechSynthesis'in window)speechSynthesis.cancel()};
  function showSubjects(){subjects.replaceChildren();const group=ADMISSIBILITE.find(x=>x.cycle===cycleSel.value);group.matieres.forEach(m=>{const b=el('button');b.type='button';b.className='adm-subject';b.append(el('strong',m.nom),el('small',m.source));b.onclick=()=>openSubject(m);subjects.append(b)})}
@@ -48,25 +48,26 @@ ADMISSIBILITE.forEach(c=>c.matieres.push({nom:'Sujet d’ordre général (SOG)',
    const full=el('button','Ouvrir le support complet (PDF)','primary');full.type='button';full.onclick=()=>show(1);
    content.append(el('p','Navigation par chapitre : le numéro indique la page du PDF source.'),list,full,viewer.element);
   } else if(activeTab==='video'){
-   content.append(el('h3','Cours du professeur — '+current.nom),el('p','Le cours du professeur reprend toutes les pages du chapitre dans le support original. Le texte intégral défile écran par écran et la narration continue jusqu’à la fin du chapitre, sans limite de cinq minutes. La voix masculine dépend des voix françaises installées sur ton appareil.','muted'));
+   content.append(el('h3','Cours du professeur — '+current.nom),el('p','Le cours du professeur est organisé en leçons progressives de cinq minutes ou plus. Chaque leçon comprend un objectif, un plan visuel, des explications, une mise en application et une narration synchronisée avec le texte. La durée suit le contenu : aucune coupure artificielle.','muted'));
    const lessons=VIDEO_LESSONS.filter(x=>x.file===current.file);
    if(!lessons.length){content.append(el('p','Aucune leçon vidéo n’est encore disponible pour cette matière.','muted'));return}
    const chooser=el('select');chooser.setAttribute('aria-label','Choisir un chapitre vidéo');
    lessons.forEach((l,i)=>{const o=el('option',`${i+1}. ${l.title} — environ ${Math.max(1,Math.round(l.words/105))} min`);o.value=String(i);chooser.append(o)});
    const player=el('section',undefined,'video-lesson-player');
-   const title=el('h4',lessons[0].title),meta=el('p',`${lessons[0].words} mots · durée indicative ${Math.max(1,Math.round(lessons[0].words/105))} min`,'muted');
+   const title=el('h4',lessons[0].title),meta=el('p',`${lessons[0].words} mots · environ ${Math.max(1,Math.round(lessons[0].words/105))} min`,'muted');
+   const pedagogy=el('div',undefined,'video-pedagogy');
    const screen=el('div',undefined,'video-caption');screen.setAttribute('aria-live','polite');
    const voiceLabel=el('label','Voix du professeur — masculine si disponible');
    const voiceChooser=el('select');voiceChooser.setAttribute('aria-label','Choisir la voix masculine du professeur');voiceLabel.append(voiceChooser);
    const count=el('p','Écran 1 / 1','muted');
    const progress=el('progress');progress.max=100;progress.value=0;progress.className='video-progress';
    const controls=el('div',undefined,'video-controls');
-   const prev=el('button','← Précédent'),play=el('button','▶ Lire le cours'),pause=el('button','Ⅱ Pause'),next=el('button','Suivant →'),stop=el('button','■ Arrêter');
+   const prev=el('button','← Précédent'),play=el('button','▶ Commencer le cours'),pause=el('button','Ⅱ Pause'),next=el('button','Suivant →'),stop=el('button','■ Arrêter');
    [prev,play,pause,next,stop].forEach(b=>{b.type='button'});play.className='primary';
    controls.append(prev,play,pause,next,stop);
    const status=el('p','Prêt à commencer. Active le son de ton appareil.','muted');
    const pdf=el('a','Consulter le chapitre dans le cours original');pdf.href=current.file+'#page='+lessons[0].page+'&view=FitH';pdf.target='_blank';pdf.rel='noopener noreferrer';pdf.className='adm-link';
-   player.append(title,meta,voiceLabel,screen,count,progress,controls,status,pdf);content.append(chooser,player);
+   player.append(title,meta,pedagogy,voiceLabel,screen,count,progress,controls,status,pdf);content.append(chooser,player);
    let slides=[],idx=0,playing=false,voix=0,availableVoices=[];
    const malePattern=/male|masculin|homme|thomas|henri|paul|daniel|nicolas|antoine|claude|lucas|mathieu/i;
    function refreshVoices(){
@@ -79,12 +80,20 @@ ADMISSIBILITE.forEach(c=>c.matieres.push({nom:'Sujet d’ordre général (SOG)',
    if('speechSynthesis'in window){refreshVoices();speechSynthesis.onvoiceschanged=refreshVoices}
    stopVideoPlayback=()=>{voix++;playing=false;if('speechSynthesis'in window)speechSynthesis.cancel()};
    function splitSlides(text){const sentences=text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[text];const out=[];let buf=[];let n=0;sentences.forEach(s=>{const w=s.trim().split(/\s+/).length;if(n+w>68&&buf.length){out.push(buf.join(' ').trim());buf=[];n=0}buf.push(s.trim());n+=w});if(buf.length)out.push(buf.join(' ').trim());return out}
-   function loadLesson(i){voix++;if('speechSynthesis'in window)speechSynthesis.cancel();playing=false;idx=0;const l=lessons[i];slides=splitSlides(l.text);title.textContent=l.title;meta.textContent=`${l.words} mots · environ ${Math.max(1,Math.round(l.words/105))} min · pages ${l.page} à ${l.pageEnd||l.page} du support`;pdf.href=current.file+'#page='+l.page+'&view=FitH';showSlide();status.textContent='Leçon chargée. Appuie sur « Lire le cours » pour lancer la voix.'}
+   function loadLesson(i){voix++;if('speechSynthesis'in window)speechSynthesis.cancel();playing=false;idx=0;const l=lessons[i];slides=splitSlides(l.text);title.textContent=l.title;meta.textContent=`${l.words} mots · environ ${Math.max(5,Math.round(l.words/105))} min · pages ${l.page} à ${l.pageEnd||l.page} du support`;
+    pedagogy.replaceChildren();
+    const objective=el('p',l.explanation||'Objectif : comprendre les notions, leurs distinctions et leurs applications.','video-objective');
+    const planTitle=el('h5','Plan visuel de la leçon');
+    const plan=el('div',undefined,'video-plan');
+    (l.plan||[]).forEach((item,n)=>{const step=el('div',undefined,'video-plan-step');step.append(el('span','Étape '+(n+1),'video-step-number'),el('strong',item));plan.append(step)});
+    const ex=el('div',undefined,'video-example');ex.append(el('strong',l.exampleType||'Exemple pédagogique'),el('p',l.example||'Applique les notions étudiées à une situation concrète.'));
+    pedagogy.append(objective,planTitle,plan,ex);
+    pdf.href=current.file+'#page='+l.page+'&view=FitH';showSlide();status.textContent='Leçon chargée. Appuie sur « Lire le cours » pour suivre les explications du professeur.'}
    function showSlide(){screen.textContent=slides[idx]||'Leçon terminée.';count.textContent=`Écran ${Math.min(idx+1,slides.length)} / ${slides.length}`;progress.value=slides.length?Math.round((idx/slides.length)*100):0;}
    function textePourLaVoix(t){const unites={'I':'un','II':'deux','III':'trois','IV':'quatre','V':'cinq','VI':'six','VII':'sept','VIII':'huit','IX':'neuf','X':'dix','XI':'onze','XII':'douze'};return t.split('\n').map(l=>{let m=l.match(/^(\s*)(CHAPITRE|SECTION|SOUS-SECTION|PARAGRAPHE|PARAG|PARG)\s+([IVXLCDM]+)(\s*[-–—:.)]\s*.*)$/i);if(m){const n=unites[m[3].toUpperCase()]||m[3];const mot=/^CHAPITRE$/i.test(m[2])?'Chapitre':/^SECTION$/i.test(m[2])?'Section':/^SOUS-SECTION$/i.test(m[2])?'Sous-section':'Grand';return m[1]+mot+' '+n+m[4].replace(/^\s*[-–—:.)]\s*/,'. ')}m=l.match(/^(\s*)([IVXLCDM]{1,12})\s*[-–—.]\s*(\d+(?:[-.]\d+)*)(?:\s*[-–—.]\s*)(.*)$/);if(m){const n=unites[m[2].toUpperCase()]||m[2],parts=m[3].split(/[-.]/).map(x=>unites[x]||x);return m[1]+'Grand '+n+', '+parts.map((x,i)=>(i?'sous-point ':'point ')+x).join(', ')+'. '+m[4]}m=l.match(/^(\s*)([IVXLCDM]{1,12})\s*[-–—:]\s*(.+)$/);if(m){const n=unites[m[2].toUpperCase()]||m[2];return m[1]+'Grand '+n+'. '+m[3]}return l}).join('\n').replace(/\b(I{1,3}|IV|V?I{0,3}|IX|X)\s*:/g,(x,r)=>'grand '+(unites[r]||r)+ ' :')};
    function speak(){if(!('speechSynthesis'in window)){status.textContent='La synthèse vocale n’est pas disponible sur cet appareil. Le texte reste consultable à l’écran.';return}if(idx>=slides.length){playing=false;status.textContent='Cours terminé. Relis les idées essentielles puis passe aux exercices.';progress.value=100;return}showSlide();const u=new SpeechSynthesisUtterance(textePourLaVoix(slides[idx]));u.lang='fr-FR';u.rate=0.91;u.pitch=0.72;const voices=speechSynthesis.getVoices().filter(x=>x.lang&&x.lang.toLowerCase().startsWith('fr'));let v=null;if(voiceChooser.value!=='auto'&&availableVoices[Number(voiceChooser.value)])v=availableVoices[Number(voiceChooser.value)];else v=voices.find(x=>malePattern.test(x.name))||voices.find(x=>/fr-fr/i.test(x.lang))||voices[0];if(v)u.voice=v;const moi=++voix;u.onend=()=>{if(playing&&moi===voix){idx++;speak()}};u.onerror=()=>{if(moi!==voix)return;playing=false;status.textContent='Lecture audio interrompue. Tu peux reprendre ou lire le texte affiché.'};speechSynthesis.speak(u);status.textContent='Le professeur présente le cours. Voix utilisée : '+(v?v.name:'voix française du système')+'.'}
    play.onclick=()=>{if(!slides.length)return;if(!('speechSynthesis'in window)){status.textContent='La synthèse vocale n’est pas disponible sur cet appareil. Le texte reste consultable à l’écran.';return}voix++;speechSynthesis.cancel();speechSynthesis.resume();if(idx>=slides.length)idx=0;playing=true;speak()};
-   pause.onclick=()=>{if('speechSynthesis'in window){voix++;speechSynthesis.cancel();playing=false;status.textContent='Lecture en pause. « Lire le cours » reprend à cet écran.'}};
+   pause.onclick=()=>{if('speechSynthesis'in window){voix++;speechSynthesis.cancel();playing=false;status.textContent='Lecture en pause. « Commencer le cours » reprend à cet écran.'}};
    stop.onclick=()=>{voix++;if('speechSynthesis'in window)speechSynthesis.cancel();playing=false;idx=0;showSlide();status.textContent='Lecture arrêtée.'};
    next.onclick=()=>{voix++;const wasPlaying=playing;playing=false;if('speechSynthesis'in window)speechSynthesis.cancel();idx=Math.min(idx+1,slides.length-1);showSlide();if(wasPlaying){playing=true;speak()}};
    prev.onclick=()=>{voix++;if('speechSynthesis'in window)speechSynthesis.cancel();idx=Math.max(0,idx-1);showSlide();if(playing)speak()};

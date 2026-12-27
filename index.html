@@ -33,12 +33,12 @@ footer{background:#0b1f4d;color:#dbe4ff}
   <img src="elite-de-demain-accueil.webp" alt="Un jeune homme et une jeune femme souriants en costume, portant le logo de l’ENA Côte d’Ivoire, pour présenter Élite de Demain.">
 </section>
 <main>
-<section class="panel"><h2>Ton parcours</h2><div class="row"><label>Cycle<br><select id="cycle"><option>Cycle moyen</option><option>Cycle moyen supérieur</option><option>Cycle supérieur</option></select></label><label>Mode<br><select id="mode"><option value="learn">Apprentissage</option><option value="practice">Entraînement — jusqu’à 20 questions</option><option value="exam">Concours blanc chronométré</option><option value="challenge">Défis difficiles</option></select></label></div><p class="muted">Version 21.2 : banques de QCM corrigées, culture générale et connaissance du monde réunies, et cours du professeur sans limite de cinq minutes. </p></section>
+<section class="panel"><h2>Ton parcours</h2><div class="row"><label>Cycle<br><select id="cycle"><option>Cycle moyen</option><option>Cycle moyen supérieur</option><option>Cycle supérieur</option></select></label><label>Mode<br><select id="mode"><option value="learn">Apprentissage</option><option value="practice">Entraînement — jusqu’à 20 questions</option><option value="exam">Concours blanc chronométré</option><option value="challenge">Défis difficiles</option></select></label></div><p class="muted">Version 21.3 : cours du professeur découpés en leçons pédagogiques, culture générale et connaissance du monde réunies, et cours du professeur sans limite de cinq minutes. </p></section>
 <section class="panel"><h2>Choisir une matière</h2><div class="grid" id="subjects"></div><label>Thème « Connaissance du monde »<br><select id="theme" style="max-width:100%"><option value="">Tous les thèmes</option></select></label></section>
 <section class="panel hidden" id="quiz"><div class="row"><span id="tag"></span><span id="counter"></span><span id="clock"></span></div><div class="progress"><span id="bar"></span></div><h2 id="question"></h2><div id="figure" class="hidden"></div><div id="answers"></div><p id="feedback"></p><div class="row"><button id="next" class="primary" disabled>Question suivante</button><button id="quit">Quitter</button></div></section>
 <section class="panel"><h2>Mon suivi</h2><p id="stats">Aucune séance terminée.</p><div id="scores" class="grid"></div></section>
 <section class="panel"><h2>Veille d'actualité</h2><p>La rubrique accueillera les actualités ivoiriennes, africaines et internationales, datées et sourcées. La mise à jour automatique nécessite un service distant sécurisé ; elle n'est pas encore connectée dans cette base.</p></section>
-<details class="panel"><summary>Personnaliser le nom affiché</summary><div class="row" style="margin-top:12px"><input id="brandInput" aria-label="Nom affiché" maxlength="32"><button id="saveBrand" class="primary" type="button">Appliquer le nom</button></div><small class="muted" id="brandStatus"></small></details></main><footer>Élite de Demain · Version 21.1 · Vérifier les modalités officielles auprès de l’ENA.</footer>
+<details class="panel"><summary>Personnaliser le nom affiché</summary><div class="row" style="margin-top:12px"><input id="brandInput" aria-label="Nom affiché" maxlength="32"><button id="saveBrand" class="primary" type="button">Appliquer le nom</button></div><small class="muted" id="brandStatus"></small></details></main><footer>Élite de Demain · Version 21.3 · Vérifier les modalités officielles auprès de l’ENA.</footer>
 <script src="questions.js"></script><script src="francais.js"></script><script src="francais2.js"></script><script src="anglais.js"></script><script src="culture.js"></script><script src="figures.js"></script><script src="explications.js"></script><script src="pieges.js"></script><script src="pieges2.js"></script><script src="monde-geo.js"></script><script src="monde.js"></script>
 <script>
 const B=[
@@ -92,3 +92,17 @@ const repondre=answer;answer=function(n,a){const deja=chosen!==null;repondre(n,a
 const dessiner=draw;draw=function(){dessiner();const f=list[i][7];if(f){$('figure').innerHTML=f;$('figure').classList.remove('hidden')}};
 const corriger=answer;answer=function(n,a){const deja=chosen!==null;corriger(n,a);if(deja||exam||!('speechSynthesis' in window))return;const b=document.createElement('button');b.type='button';b.textContent='🔊 Écouter l’explication';b.onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(list[i][5]);u.lang='fr-FR';speechSynthesis.speak(u)};$('feedback').append(' ',b)};
 </script><script src="pdf.min.js"></script><script src="lecteur.js"></script><script src="video-lessons.js"></script><script src="portails.js"></script></body></html>
+
+<style>
+/* V21.3 — parcours pédagogiques du professeur */
+.video-pedagogy{display:grid;gap:12px;margin:14px 0 18px;padding:14px;background:#f4f7fd;color:#17283b;border:1px solid #dbe3f3;border-radius:14px}
+.video-objective{margin:0;line-height:1.6;font-weight:600}
+.video-pedagogy h5{margin:0;color:#0b1f4d;font-size:1rem}
+.video-plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;align-items:stretch}
+.video-plan-step{position:relative;display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:12px;background:#fff;border:1px solid #cbd8ee;min-height:90px;line-height:1.4}
+.video-step-number{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#1557c0;font-weight:800}
+.video-example{padding:12px;border-left:4px solid #f2c14e;background:#fff;border-radius:8px;line-height:1.55}
+.video-example p{margin:6px 0 0}
+.video-caption{line-height:1.7;font-size:1.03rem}
+@media(max-width:600px){.video-pedagogy{padding:10px}.video-plan{grid-template-columns:1fr 1fr}.video-plan-step{min-height:80px}}
+</style>

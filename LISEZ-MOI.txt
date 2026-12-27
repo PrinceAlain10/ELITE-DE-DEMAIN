@@ -1,26 +1,22 @@
-ÉLITE DE DEMAIN — VERSION 21.1 (CORRECTIONS ET COURS DU PROFESSEUR)
+ÉLITE DE DEMAIN — VERSION 21.3
+COURS DU PROFESSEUR — DÉCOUPAGE PÉDAGOGIQUE
 
-MODIFICATIONS DE CETTE VERSION
-- Explications de QCM reprises pour correspondre à la réponse correcte de chaque question.
-- Les corrections détaillées existantes sont conservées ; les questions de culture générale et de connaissance du monde reçoivent une explication contextualisée par thème.
-- Fusion de « Culture générale » et « Connaissance du monde » en une seule matière de présélection : « Culture générale et connaissance du monde ».
-- La banque complète est également accessible dans l’admissibilité du cycle moyen, sous « Monde contemporain ».
-- Les leçons vidéo reprennent désormais le texte extrait de toutes les pages du chapitre, jusqu’à la page précédant le chapitre suivant. La durée est calculée selon le volume réel ; aucune limite de cinq minutes n’interrompt le cours.
-- Le texte intégral est affiché écran par écran et synchronisé avec la narration.
-- Le lecteur propose les voix françaises installées sur le téléphone et privilégie une voix masculine lorsqu’elle est disponible. Le réglage de voix, de débit et de hauteur donne une tonalité plus grave.
+MODIFICATIONS
+- Le bouton de la rubrique de cours est désormais intitulé « Cours du professeur ».
+- Les anciens chapitres ont été découpés en 117 leçons pédagogiques progressives.
+- Chaque leçon est conçue pour durer au moins cinq minutes à un débit indicatif de 105 mots par minute.
+- La durée varie avec le contenu : les leçons longues ne sont pas interrompues artificiellement.
+- Chaque leçon présente un objectif pédagogique, un plan visuel en étapes, une explication, une mise en application et un exemple.
+- Le texte intégral du support correspondant est conservé dans la narration, puis complété par l'explication pédagogique.
+- Le texte s'affiche progressivement et reste synchronisé avec la narration vocale.
+- Les supports PDF originaux restent accessibles depuis chaque leçon.
+- Les contrôles lecture, pause, précédent, suivant et arrêt sont conservés.
 
-LIMITATION AUDIO À CONNAÎTRE
-La voix est produite par le moteur de synthèse vocale du téléphone (Android/navigateur). L’application peut sélectionner une voix masculine française installée et régler sa hauteur et son débit, mais elle ne peut pas fabriquer à elle seule une voix humaine de professeur réellement expressive. Pour obtenir une voix masculine naturelle et imposante, installer une voix française masculine de qualité dans les paramètres de synthèse vocale Android, ou intégrer ultérieurement des fichiers audio professionnels / un service vocal dédié. La disponibilité des voix varie selon l’appareil.
+À SAVOIR
+La voix est générée par la synthèse vocale disponible sur le téléphone ou le navigateur. L'application privilégie une voix française masculine lorsqu'une voix de ce type est installée. Le rendu exact dépend donc des voix installées sur Android.
 
-COURS ET SUPPORTS
-- Les supports PDF originaux restent inclus.
-- Les leçons sont découpées en écrans successifs pour garder le texte lisible et synchronisé avec l’audio.
-- Les commandes de lecture, pause, reprise, précédent, suivant et arrêt sont conservées.
-- Les cours restent consultables dans les PDF originaux.
+INSTALLATION
+Décompresser l'archive sur le même hébergement HTTPS que la version précédente et remplacer les fichiers de l'application par ceux de cette archive. Le cache a été renommé elite-demain-v21-3. Après publication, fermer puis rouvrir l'application ou actualiser pour charger les nouveaux fichiers.
 
-HORS LIGNE ET INSTALLATION
-Les documents et fichiers inclus sont disponibles après mise en cache de l’application. La synthèse vocale dépend des voix installées sur l’appareil. La veille d’actualité et l’assistant IA nécessitent une connexion Internet.
-Décompresser l’archive sur un hébergement HTTPS ou un serveur local compatible PWA, puis ouvrir index.html via cet hébergement. Après mise en ligne, fermer puis rouvrir l’application ou actualiser afin que le nouveau cache version 21.1 soit chargé.
-
-IMPORTANT
-Les explications s’appuient sur les données présentes dans la banque. Vérifier les données historiques, institutionnelles et les modalités du concours auprès des sources officielles lorsque le programme évolue.
+CONTENU
+Les supports PDF d'origine sont conservés. Les exemples explicitement présents dans les supports sont repris. Lorsqu'un passage ne contient pas d'exemple explicite, une mise en situation est signalée comme illustrative et fictive afin de ne pas la confondre avec une citation du cours.
