@@ -1,22 +1,25 @@
-ÉLITE DE DEMAIN — VERSION 21.3
-COURS DU PROFESSEUR — DÉCOUPAGE PÉDAGOGIQUE
+ÉLITE DE DEMAIN — VERSION 21.4
 
 MODIFICATIONS
-- Le bouton de la rubrique de cours est désormais intitulé « Cours du professeur ».
-- Les anciens chapitres ont été découpés en 117 leçons pédagogiques progressives.
-- Chaque leçon est conçue pour durer au moins cinq minutes à un débit indicatif de 105 mots par minute.
-- La durée varie avec le contenu : les leçons longues ne sont pas interrompues artificiellement.
-- Chaque leçon présente un objectif pédagogique, un plan visuel en étapes, une explication, une mise en application et un exemple.
-- Le texte intégral du support correspondant est conservé dans la narration, puis complété par l'explication pédagogique.
-- Le texte s'affiche progressivement et reste synchronisé avec la narration vocale.
-- Les supports PDF originaux restent accessibles depuis chaque leçon.
-- Les contrôles lecture, pause, précédent, suivant et arrêt sont conservés.
+- Le cours du professeur affiche les passages du support par paragraphes, en conservant les titres de sections distincts. Les longs paragraphes ne sont divisés qu'aux fins de phrases.
+- Les blocs pédagogiques génériques et les exemples fictifs automatiques ne sont plus présentés comme s'ils provenaient du cours. Les titres et exemples affichés sont extraits du support lorsque celui-ci en contient.
+- Ajout d'un espace « Pose ta question au professeur » : recherche des paragraphes pertinents dans les cours chargés, affichage des extraits et lecture vocale de la réponse. Cette recherche locale par mots-clés n'est pas une IA générative.
+- Le traitement IA permet de sélectionner un chapitre de référence et prépare une consigne intégrant l'extrait du cours ainsi que la méthodologie propre au SOG, au PECOS, au droit administratif, au droit constitutionnel, au résumé et à la note de synthèse.
+- Les consignes SOG et PECOS demandent explicitement une recherche Internet actuelle, des données vérifiables, des liens et des références institutionnelles.
+- Ajout d'une banque dédiée de 40 QCM « Monde contemporain », avec réponses et explications individualisées. Le QCM est accessible depuis l'admissibilité du cycle moyen et depuis la liste des matières.
+- Cache renouvelé : elite-demain-v21-4.
 
-À SAVOIR
-La voix est générée par la synthèse vocale disponible sur le téléphone ou le navigateur. L'application privilégie une voix française masculine lorsqu'une voix de ce type est installée. Le rendu exact dépend donc des voix installées sur Android.
+LIMITES TECHNIQUES IMPORTANTES
+- Le lecteur actuel synchronise texte et synthèse vocale du téléphone. Il ne constitue pas un fichier vidéo MP4 filmé ou animé. Aucun faux fichier vidéo n'est présenté comme une vraie vidéo. La production de véritables vidéos pédagogiques illustrées et narrées nécessite des fichiers vidéo/audio créés avec un outil de production audiovisuelle et une voix professionnelle.
+- Le traitement IA prépare une consigne à copier dans ChatGPT. L'application statique ne dispose pas d'une clé API ni d'un serveur sécurisé : elle ne peut donc pas effectuer elle-même une recherche Internet ou recevoir automatiquement une correction générée. Une passerelle serveur sécurisée est nécessaire pour une intégration directe.
+- Les réponses aux questions posées dans le cours sont des extraits retrouvés localement par mots-clés. Elles sont lues à voix haute, mais ne sont pas encore des réponses générées par un modèle IA.
 
 INSTALLATION
-Décompresser l'archive sur le même hébergement HTTPS que la version précédente et remplacer les fichiers de l'application par ceux de cette archive. Le cache a été renommé elite-demain-v21-3. Après publication, fermer puis rouvrir l'application ou actualiser pour charger les nouveaux fichiers.
+Décompresser l'archive sur l'hébergement HTTPS de l'application et remplacer les fichiers existants par ceux de l'archive. Ne pas superposer des dossiers imbriqués : les fichiers doivent rester au même niveau que index.html. Fermer puis rouvrir l'application ou actualiser pour charger le nouveau cache.
 
-CONTENU
-Les supports PDF d'origine sont conservés. Les exemples explicitement présents dans les supports sont repris. Lorsqu'un passage ne contient pas d'exemple explicite, une mise en situation est signalée comme illustrative et fictive afin de ne pas la confondre avec une citation du cours.
+
+VERSION 21.5 — COURS DU PROFESSEUR
+- Titres et sous-titres mis en évidence dans le lecteur.
+- Mention explicite « Phrase lue par le professeur » au-dessus du passage prononcé.
+- Le passage affiché correspond au texte transmis à la synthèse vocale.
+- Cache de l'application renouvelé pour forcer le chargement des fichiers mis à jour.

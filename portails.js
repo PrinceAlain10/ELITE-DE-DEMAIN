@@ -38,7 +38,7 @@ ADMISSIBILITE.forEach(c=>c.matieres.push({nom:'Sujet d’ordre général (SOG)',
    content.append(el('h3',current.nom),el('p',current.source,'muted'));
    if(current.qcmBank){
     content.append(el('p','Cette matière reprend l’ensemble de la banque « Culture générale et connaissance du monde » : histoire, géographie, institutions, environnement, sciences, économie et monde contemporain. Les explications détaillées accompagnent chaque réponse.','muted'));
-    const launch=el('button','Commencer les QCM de Monde contemporain','primary');launch.type='button';launch.onclick=()=>start('Culture générale et connaissance du monde');content.append(launch);
+    const launch=el('button','Commencer le QCM de 40 questions — Monde contemporain','primary');launch.type='button';launch.onclick=()=>start('Monde contemporain');content.append(launch);
     return;
    }
    if(!current.file){content.append(el('p','Le document correspondant n’a pas encore été fourni. Aucun cours n’est inventé.','muted'));return}
@@ -48,7 +48,7 @@ ADMISSIBILITE.forEach(c=>c.matieres.push({nom:'Sujet d’ordre général (SOG)',
    const full=el('button','Ouvrir le support complet (PDF)','primary');full.type='button';full.onclick=()=>show(1);
    content.append(el('p','Navigation par chapitre : le numéro indique la page du PDF source.'),list,full,viewer.element);
   } else if(activeTab==='video'){
-   content.append(el('h3','Cours du professeur — '+current.nom),el('p','Le cours du professeur est organisé en leçons progressives de cinq minutes ou plus. Chaque leçon comprend un objectif, un plan visuel, des explications, une mise en application et une narration synchronisée avec le texte. La durée suit le contenu : aucune coupure artificielle.','muted'));
+   content.append(el('h3','Cours du professeur — '+current.nom),el('p','Le cours est présenté paragraphe par paragraphe à partir du support original. Le texte est synchronisé avec la narration vocale et les passages du cours sont conservés. Ce lecteur est une leçon audiovisuelle interactive ; il ne constitue pas encore un fichier vidéo MP4 filmé ou animé.','muted'));
    const lessons=VIDEO_LESSONS.filter(x=>x.file===current.file);
    if(!lessons.length){content.append(el('p','Aucune leçon vidéo n’est encore disponible pour cette matière.','muted'));return}
    const chooser=el('select');chooser.setAttribute('aria-label','Choisir un chapitre vidéo');
@@ -57,6 +57,10 @@ ADMISSIBILITE.forEach(c=>c.matieres.push({nom:'Sujet d’ordre général (SOG)',
    const title=el('h4',lessons[0].title),meta=el('p',`${lessons[0].words} mots · environ ${Math.max(1,Math.round(lessons[0].words/105))} min`,'muted');
    const pedagogy=el('div',undefined,'video-pedagogy');
    const screen=el('div',undefined,'video-caption');screen.setAttribute('aria-live','polite');
+   const slideHeading=el('div',undefined,'video-slide-heading');
+   const readingLabel=el('div','Phrase lue par le professeur :','video-reading-label');
+   const slideText=el('div',undefined,'video-slide-text');
+   screen.append(slideHeading,readingLabel,slideText);
    const voiceLabel=el('label','Voix du professeur — masculine si disponible');
    const voiceChooser=el('select');voiceChooser.setAttribute('aria-label','Choisir la voix masculine du professeur');voiceLabel.append(voiceChooser);
    const count=el('p','Écran 1 / 1','muted');
@@ -79,19 +83,49 @@ ADMISSIBILITE.forEach(c=>c.matieres.push({nom:'Sujet d’ordre général (SOG)',
    }
    if('speechSynthesis'in window){refreshVoices();speechSynthesis.onvoiceschanged=refreshVoices}
    stopVideoPlayback=()=>{voix++;playing=false;if('speechSynthesis'in window)speechSynthesis.cancel()};
-   function splitSlides(text){const sentences=text.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[text];const out=[];let buf=[];let n=0;sentences.forEach(s=>{const w=s.trim().split(/\s+/).length;if(n+w>68&&buf.length){out.push(buf.join(' ').trim());buf=[];n=0}buf.push(s.trim());n+=w});if(buf.length)out.push(buf.join(' ').trim());return out}
+   function splitSlides(text){
+    // Le support est découpé par paragraphes et titres, jamais au milieu d'une section.
+    const propre=(text||'').split(/\n\s*EXPLICATION DU PROFESSEUR[\s—-]*/i)[0]
+      .replace(/\r/g,'').replace(/[ \t]+\n/g,'\n')
+      .replace(/\s+(?=(?:I{1,3}|IV|V|VI|VII|VIII|IX|X)\s*[-.)—:]\s+[A-ZÀ-Ü])/g,'\n\n')
+      .replace(/\n(?=(?:I{1,3}|IV|V|VI|VII|VIII|IX|X{1,2})\s*[-.)—:]\s+[A-ZÀ-Ü])/g,'\n\n');
+    const blocs=propre.split(/\n\s*\n+/).map(x=>x.trim()).filter(Boolean),out=[];
+    blocs.forEach(bloc=>{
+      const mots=bloc.split(/\s+/);
+      if(mots.length<=145){out.push(bloc);return}
+      // Les très longs paragraphes sont divisés aux fins de phrases, sans mélanger les paragraphes voisins.
+      const phrases=bloc.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[bloc];let buf=[],n=0;
+      phrases.forEach(ph=>{const w=ph.trim().split(/\s+/).length;if(n+w>115&&buf.length){out.push(buf.join(' ').trim());buf=[];n=0}buf.push(ph.trim());n+=w});
+      if(buf.length)out.push(buf.join(' ').trim());
+    });
+    return out.length?out:[propre];
+   }
    function loadLesson(i){voix++;if('speechSynthesis'in window)speechSynthesis.cancel();playing=false;idx=0;const l=lessons[i];slides=splitSlides(l.text);title.textContent=l.title;meta.textContent=`${l.words} mots · environ ${Math.max(5,Math.round(l.words/105))} min · pages ${l.page} à ${l.pageEnd||l.page} du support`;
     pedagogy.replaceChildren();
-    const objective=el('p',l.explanation||'Objectif : comprendre les notions, leurs distinctions et leurs applications.','video-objective');
-    const planTitle=el('h5','Plan visuel de la leçon');
-    const plan=el('div',undefined,'video-plan');
-    (l.plan||[]).forEach((item,n)=>{const step=el('div',undefined,'video-plan-step');step.append(el('span','Étape '+(n+1),'video-step-number'),el('strong',item));plan.append(step)});
-    const ex=el('div',undefined,'video-example');ex.append(el('strong',l.exampleType||'Exemple pédagogique'),el('p',l.example||'Applique les notions étudiées à une situation concrète.'));
-    pedagogy.append(objective,planTitle,plan,ex);
+    const sourceParagraphs=splitSlides(l.text);
+    const headings=sourceParagraphs.filter(p=>p.split(/\s+/).length<=18 && ( /^(?:[IVXLCDM]+\s*[-.)—:]|CHAPITRE|SECTION|PARAGRAPHE|A\)|B\)|1[.)]|2[.)])/i.test(p) || (p.length<100&&!/[.!?]$/.test(p))));
+    const examples=sourceParagraphs.filter(p=>/\b(exemple|illustration|cas pratique|à titre d’exemple|notamment)\b/i.test(p));
+    if(headings.length){pedagogy.append(el('h5','Plan du support original'));const plan=el('ol',undefined,'video-plan');headings.forEach(h=>plan.append(el('li',h)));pedagogy.append(plan)}
+    if(examples.length){pedagogy.append(el('h5','Exemples réellement présents dans le cours'));examples.slice(0,4).forEach(p=>{const ex=el('blockquote',p,'video-example');pedagogy.append(ex)})}
+    if(!headings.length&&!examples.length)pedagogy.append(el('p','Cette partie est présentée selon les paragraphes du document original. Aucun plan ou exemple supplémentaire n’est inventé.','muted'));
     pdf.href=current.file+'#page='+l.page+'&view=FitH';showSlide();status.textContent='Leçon chargée. Appuie sur « Lire le cours » pour suivre les explications du professeur.'}
-   function showSlide(){screen.textContent=slides[idx]||'Leçon terminée.';count.textContent=`Écran ${Math.min(idx+1,slides.length)} / ${slides.length}`;progress.value=slides.length?Math.round((idx/slides.length)*100):0;}
+   function showSlide(){
+    const passage=slides[idx]||'Leçon terminée.';
+    // Distinguer visuellement le titre du paragraphe, sans modifier le texte du support.
+    const lignes=passage.split(/\\n+/).map(x=>x.trim()).filter(Boolean);
+    const premiere=lignes[0]||'';
+    const estTitre=lignes.length>1 && premiere.length<150 &&
+      (/^(?:INTRODUCTION|CONCLUSION|CHAPITRE|SECTION|SOUS-SECTION|PARAGRAPHE|I{1,3}|IV|V?I{0,3}|IX|X{1,3})\\b/i.test(premiere) ||
+       (!/[.!?]$/.test(premiere) && premiere.split(/\\s+/).length<=16));
+    slideHeading.textContent=estTitre?premiere:'';
+    slideHeading.hidden=!estTitre;
+    slideText.textContent=estTitre?lignes.slice(1).join('\\n\\n'):passage;
+    readingLabel.textContent='Phrase lue par le professeur :';
+    count.textContent=`Écran ${Math.min(idx+1,slides.length)} / ${slides.length}`;
+    progress.value=slides.length?Math.round((idx/slides.length)*100):0;
+   }
    function textePourLaVoix(t){const unites={'I':'un','II':'deux','III':'trois','IV':'quatre','V':'cinq','VI':'six','VII':'sept','VIII':'huit','IX':'neuf','X':'dix','XI':'onze','XII':'douze'};return t.split('\n').map(l=>{let m=l.match(/^(\s*)(CHAPITRE|SECTION|SOUS-SECTION|PARAGRAPHE|PARAG|PARG)\s+([IVXLCDM]+)(\s*[-–—:.)]\s*.*)$/i);if(m){const n=unites[m[3].toUpperCase()]||m[3];const mot=/^CHAPITRE$/i.test(m[2])?'Chapitre':/^SECTION$/i.test(m[2])?'Section':/^SOUS-SECTION$/i.test(m[2])?'Sous-section':'Grand';return m[1]+mot+' '+n+m[4].replace(/^\s*[-–—:.)]\s*/,'. ')}m=l.match(/^(\s*)([IVXLCDM]{1,12})\s*[-–—.]\s*(\d+(?:[-.]\d+)*)(?:\s*[-–—.]\s*)(.*)$/);if(m){const n=unites[m[2].toUpperCase()]||m[2],parts=m[3].split(/[-.]/).map(x=>unites[x]||x);return m[1]+'Grand '+n+', '+parts.map((x,i)=>(i?'sous-point ':'point ')+x).join(', ')+'. '+m[4]}m=l.match(/^(\s*)([IVXLCDM]{1,12})\s*[-–—:]\s*(.+)$/);if(m){const n=unites[m[2].toUpperCase()]||m[2];return m[1]+'Grand '+n+'. '+m[3]}return l}).join('\n').replace(/\b(I{1,3}|IV|V?I{0,3}|IX|X)\s*:/g,(x,r)=>'grand '+(unites[r]||r)+ ' :')};
-   function speak(){if(!('speechSynthesis'in window)){status.textContent='La synthèse vocale n’est pas disponible sur cet appareil. Le texte reste consultable à l’écran.';return}if(idx>=slides.length){playing=false;status.textContent='Cours terminé. Relis les idées essentielles puis passe aux exercices.';progress.value=100;return}showSlide();const u=new SpeechSynthesisUtterance(textePourLaVoix(slides[idx]));u.lang='fr-FR';u.rate=0.91;u.pitch=0.72;const voices=speechSynthesis.getVoices().filter(x=>x.lang&&x.lang.toLowerCase().startsWith('fr'));let v=null;if(voiceChooser.value!=='auto'&&availableVoices[Number(voiceChooser.value)])v=availableVoices[Number(voiceChooser.value)];else v=voices.find(x=>malePattern.test(x.name))||voices.find(x=>/fr-fr/i.test(x.lang))||voices[0];if(v)u.voice=v;const moi=++voix;u.onend=()=>{if(playing&&moi===voix){idx++;speak()}};u.onerror=()=>{if(moi!==voix)return;playing=false;status.textContent='Lecture audio interrompue. Tu peux reprendre ou lire le texte affiché.'};speechSynthesis.speak(u);status.textContent='Le professeur présente le cours. Voix utilisée : '+(v?v.name:'voix française du système')+'.'}
+   function speak(){if(!('speechSynthesis'in window)){status.textContent='La synthèse vocale n’est pas disponible sur cet appareil. Le texte reste consultable à l’écran.';return}if(idx>=slides.length){playing=false;status.textContent='Cours terminé. Relis les idées essentielles puis passe aux exercices.';progress.value=100;return}showSlide();const u=new SpeechSynthesisUtterance(textePourLaVoix(slides[idx]));u.lang='fr-FR';u.rate=0.91;u.pitch=0.72;const voices=speechSynthesis.getVoices().filter(x=>x.lang&&x.lang.toLowerCase().startsWith('fr'));let v=null;if(voiceChooser.value!=='auto'&&availableVoices[Number(voiceChooser.value)])v=availableVoices[Number(voiceChooser.value)];else v=voices.find(x=>malePattern.test(x.name))||voices.find(x=>/fr-fr/i.test(x.lang))||voices[0];if(v)u.voice=v;const moi=++voix;u.onend=()=>{if(playing&&moi===voix){idx++;speak()}};u.onerror=()=>{if(moi!==voix)return;playing=false;status.textContent='Lecture audio interrompue. Tu peux reprendre ou lire le texte affiché.'};speechSynthesis.speak(u);status.textContent='Lecture du passage '+(idx+1)+' sur '+slides.length+' : « '+(slides[idx]||'').slice(0,110)+(slides[idx]&&slides[idx].length>110?'…':'')+' » — voix : '+(v?v.name:'voix française du système')+'.'}
    play.onclick=()=>{if(!slides.length)return;if(!('speechSynthesis'in window)){status.textContent='La synthèse vocale n’est pas disponible sur cet appareil. Le texte reste consultable à l’écran.';return}voix++;speechSynthesis.cancel();speechSynthesis.resume();if(idx>=slides.length)idx=0;playing=true;speak()};
    pause.onclick=()=>{if('speechSynthesis'in window){voix++;speechSynthesis.cancel();playing=false;status.textContent='Lecture en pause. « Commencer le cours » reprend à cet écran.'}};
    stop.onclick=()=>{voix++;if('speechSynthesis'in window)speechSynthesis.cancel();playing=false;idx=0;showSlide();status.textContent='Lecture arrêtée.'};
@@ -99,6 +133,28 @@ ADMISSIBILITE.forEach(c=>c.matieres.push({nom:'Sujet d’ordre général (SOG)',
    prev.onclick=()=>{voix++;if('speechSynthesis'in window)speechSynthesis.cancel();idx=Math.max(0,idx-1);showSlide();if(playing)speak()};
    voiceChooser.onchange=()=>{if(playing){voix++;speechSynthesis.cancel();speak()}};
    chooser.onchange=()=>loadLesson(Number(chooser.value));loadLesson(0);
+   // Questions du candidat : recherche de passages dans les cours fournis, puis réponse lue à voix haute.
+   const qa=el('section',undefined,'course-question-box');qa.style.cssText='margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#f7f9fc';
+   qa.append(el('h4','Pose ta question au professeur'),el('p','La réponse est extraite des paragraphes du cours disponibles, puis présentée à l’écran avec narration vocale. Il s’agit d’une réponse audio-visuelle dans le lecteur, pas encore d’un fichier MP4 généré.','muted'));
+   const ask=el('textarea');ask.rows=3;ask.placeholder='Ex. : Quelle est la différence entre la déconcentration et la décentralisation ?';
+   const answerBtn=el('button','Rechercher la réponse dans le cours');answerBtn.type='button';answerBtn.className='primary';
+   const answerScreen=el('div',undefined,'video-caption');answerScreen.setAttribute('aria-live','polite');
+   const answerVoice=el('button','▶ Écouter la réponse du professeur');answerVoice.type='button';
+   const answerStatus=el('p','La réponse sera fondée sur les passages retrouvés dans les supports.','muted');
+   qa.append(el('label','Ta question'),ask,answerBtn,answerScreen,answerVoice,answerStatus);content.append(qa);
+   let answerText='';
+   function normalizeWords(t){return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[a-z0-9]{3,}/g)||[]}
+   answerBtn.onclick=()=>{
+    const query=ask.value.trim();if(query.length<5){answerStatus.textContent='Écris une question plus précise.';return}
+    const stop=new Set('quelle quels quelles quel comment pourquoi dans pour avec est sont les des une cette cela peut doit faire entre'.split(' '));
+    const terms=[...new Set(normalizeWords(query).filter(w=>!stop.has(w)))];
+    const corpus=lessons.flatMap(l=>splitSlides(l.text).map((paragraph)=>({paragraph,title:l.title,file:l.file,page:l.page})));
+    const ranked=corpus.map(x=>{const ws=normalizeWords(x.paragraph);const hits=terms.filter(t=>ws.includes(t)||ws.some(w=>w.startsWith(t))).length;return {...x,hits}}).filter(x=>x.hits>0).sort((a,b)=>b.hits-a.hits).slice(0,4);
+    if(!ranked.length){answerText='Je ne retrouve pas de passage suffisamment proche dans les supports actuellement chargés. Reformule ta question avec les mots-clés du chapitre ou consulte le cours original.';answerStatus.textContent='Aucun passage correspondant trouvé dans les supports.'}
+    else {answerText='Voici les passages du cours qui répondent le mieux à ta question.\n\n'+ranked.map((x,i)=>'Passage '+(i+1)+' — '+x.title+' (page '+x.page+') :\n'+x.paragraph).join('\n\n');answerStatus.textContent='Réponse extraite de '+ranked.length+' passage(s) des supports. Vérifie les références dans le PDF original.'}
+    answerScreen.textContent=answerText;
+   };
+   answerVoice.onclick=()=>{if(!answerText){answerStatus.textContent='Pose d’abord une question et lance la recherche.';return}if(!('speechSynthesis'in window)){answerStatus.textContent='La voix n’est pas disponible sur cet appareil.';return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(textePourLaVoix(answerText));u.lang='fr-FR';u.rate=.9;u.pitch=.78;const vv=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('fr'));const chosen=vv.find(v=>malePattern.test(v.name))||vv.find(v=>/fr-fr/i.test(v.lang))||vv[0];if(chosen)u.voice=chosen;u.onstart=()=>answerStatus.textContent='Le professeur présente la réponse à partir du cours.';u.onend=()=>answerStatus.textContent='Fin de la réponse du professeur.';speechSynthesis.speak(u)};
   } else if(activeTab==='exercices'){
    content.append(el('h3','Espace exercices — '+current.nom),el('p','Travaille d’abord sur le support original. Les exercices et applications du document restent accessibles aux pages indiquées ci-dessous.'));
    if(current.file&&current.exercices){const viewer=lecteurPDF('Exercices du support original'),file=current.file,page=current.exercices;const b=el('button',current.exercicesLabel||'Consulter les exercices du support original (PDF)','primary');b.type='button';b.onclick=()=>viewer.montrer(file,page);content.append(b,viewer.element)} else if(current.file){content.append(el('p','Ce support ne présente pas de partie d’exercices identifiée dans le sommaire. Utilise le champ de sujet ci-dessous pour créer un entraînement et le faire analyser.','muted'))}
@@ -112,11 +168,14 @@ ADMISSIBILITE.forEach(c=>c.matieres.push({nom:'Sujet d’ordre général (SOG)',
    const q=el('textarea');q.id='admExercise';q.rows=4;q.placeholder='Énoncé exact de l’exercice…';
    const a=el('textarea');a.id='admAnswer';a.rows=7;a.placeholder='Ta réponse ou ton brouillon…';
    const rubric=el('select');[['corriger','Corriger et expliquer'],['plan','Construire un plan détaillé'],['dissertation','Traiter un sujet de dissertation'],['resume','Évaluer un résumé / une note de synthèse'],['methodo','Expliquer la méthode pas à pas']].forEach(([v,t])=>{const o=el('option',t);o.value=v;rubric.append(o)});
+   const aiLessons=VIDEO_LESSONS.filter(x=>x.file===current.file);const lessonSelect=el('select');lessonSelect.setAttribute('aria-label','Chapitre de référence pour le traitement IA');if(aiLessons.length){aiLessons.forEach((l,i)=>{const o=el('option',l.title+' — pages '+l.page+' à '+(l.pageEnd||l.page));o.value=String(i);lessonSelect.append(o)})}else{const o=el('option','Aucun cours découpé disponible pour cette matière');o.value='';lessonSelect.append(o);lessonSelect.disabled=true;}
    const out=el('textarea');out.id='admPrompt';out.rows=8;out.readOnly=true;out.placeholder='La consigne IA apparaîtra ici.';
-   const make=el('button','Générer la consigne IA');make.type='button';make.className='primary';make.onclick=()=>{const task=rubric.value;const prompt=`Tu es un formateur expérimenté préparant les candidats au concours de l’ENA de Côte d’Ivoire. Matière : ${current.nom}. Cycle : ${cycleSel.value}. Source pédagogique : ${current.source}.\nType de traitement : ${task}.\n\nÉNONCÉ :\n${q.value||'(non renseigné)'}\n\nTRAVAIL DU CANDIDAT :\n${a.value||'(non renseigné)'}\n\nConsignes : traite précisément l’exercice ; explique le raisonnement étape par étape ; relève les erreurs et justifie chaque correction ; propose une réponse modèle structurée ; distingue les informations du support de toute connaissance extérieure ; signale toute information juridique ou d’actualité à vérifier et ne fabrique aucune référence. Pour une dissertation/PECOS, propose problématique, plan argumenté, exemples ivoiriens récents et conclusion. Pour un résumé ou une note, respecte strictement les consignes de contraction et de neutralité.`;out.value=prompt;out.focus();out.select()};
+   const make=el('button','Générer la consigne IA');make.type='button';make.className='primary';make.onclick=()=>{const task=rubric.value;const selectedCourse=aiLessons[Number(lessonSelect.value)]||null;const coursSource=selectedCourse?selectedCourse.text.split(/\n\s*EXPLICATION DU PROFESSEUR[\s—-]*/i)[0].slice(0,22000):'';
+   const methode=current.nom==='Sujet d’ordre général (SOG)'?'MÉTHODE SOG : analyser précisément les termes et les limites du sujet ; dégager une problématique ; construire un plan démonstratif cohérent en deux ou trois parties ; annoncer les idées directrices ; argumenter chaque sous-partie avec faits vérifiables, exemples ivoiriens, africains et internationaux ; assurer transitions et conclusion répondant à la problématique.':current.nom==='PECOS'?'MÉTHODE PECOS / DISSERTATION ÉCONOMIQUE : définir les notions économiques ; délimiter le sujet dans le temps et l’espace ; formuler une problématique ; construire un plan économique logique ; mobiliser mécanismes, données, politiques publiques et exemples ; distinguer faits, causalités et opinions.':/Résumé|contraction|Note de synthèse/i.test(current.nom)?'MÉTHODOLOGIE DU RÉSUMÉ / DE LA NOTE : identifier la consigne et le destinataire ; lire intégralement le corpus ; dégager la thèse et les idées essentielles ; hiérarchiser ; reformuler sans commentaire ni ajout ; respecter le volume demandé et vérifier fidélité, cohérence et neutralité. Pour la note, organiser les informations utiles à la décision sans opinion personnelle.':/Droit administratif|Droit constitutionnel/i.test(current.nom)?'MÉTHODE JURIDIQUE : qualifier les faits ou la question ; identifier les règles applicables dans le support et les textes en vigueur ; formuler le problème de droit ; exposer la règle ; appliquer précisément la règle aux faits ; conclure. Distinguer le droit positif ivoirien des comparaisons étrangères.':'Méthode : définir les notions, problématiser, structurer, justifier chaque idée et illustrer par des exemples vérifiables.';
+   const prompt=`Tu es un enseignant spécialisé dans la préparation au concours de l’ENA de Côte d’Ivoire. Matière : ${current.nom}. Cycle : ${cycleSel.value}. Support pédagogique : ${current.source}.\nType de traitement : ${task}.\n\nMÉTHODOLOGIE OBLIGATOIRE :\n${methode}\n\nCHAPITRE CHOISI : ${selectedCourse?selectedCourse.title+' (pages '+selectedCourse.page+' à '+(selectedCourse.pageEnd||selectedCourse.page)+')':'non disponible'}\n\nCOURS DE RÉFÉRENCE FOURNI :\n${coursSource||'Aucun extrait de cours embarqué pour cette matière. Demande le chapitre précis au candidat et signale cette limite.'}\n\nÉNONCÉ :\n${q.value||'(non renseigné)'}\n\nTRAVAIL DU CANDIDAT :\n${a.value||'(non renseigné)'}\n\nConsignes impératives : commence par exploiter le cours de référence et indique les notions/pages utiles lorsqu’elles sont disponibles. Pour compléter les connaissances, effectue une recherche Internet actuelle et vérifiable, surtout pour les sujets SOG et PECOS : privilégie les sources institutionnelles, statistiques officielles, textes juridiques et organismes reconnus ; donne les liens, dates et références ; ne fabrique aucune citation, donnée ou jurisprudence. Sépare clairement « contenu du cours », « apports de la recherche extérieure » et « analyse ». Pour le droit administratif et constitutionnel, applique la méthode juridique au droit ivoirien en vigueur, cite les textes et décisions seulement après vérification. Pour le résumé et la note de synthèse, applique d’abord la méthodologie, puis réalise le travail sans ajout d’idées extérieures au corpus. Explique chaque étape, corrige les erreurs, justifie les choix et termine par une réponse modèle pédagogique.`;out.value=prompt;out.focus();out.select()};
    const copy=el('button','Copier la consigne');copy.type='button';copy.onclick=async()=>{if(!out.value){make.click()}try{await navigator.clipboard.writeText(out.value);copy.textContent='Consigne copiée ✓'}catch(e){out.focus();out.select();copy.textContent='Sélectionne et copie le texte'}};
    const open=el('a','Ouvrir ChatGPT');open.href='https://chatgpt.com/';open.target='_blank';open.rel='noopener noreferrer';open.className='adm-link';
-   content.append(el('label','Type d’accompagnement'),rubric,el('label','Énoncé'),q,el('label','Réponse du candidat'),a,make,copy,out,open,el('p','Limite technique : cette version est une PWA statique. Elle prépare et transmet la consigne, mais ne possède pas de connexion API privée permettant de recevoir automatiquement la réponse de l’IA dans l’application. Une passerelle serveur sécurisée sera nécessaire pour une correction IA intégrée.','muted'));
+   content.append(el('label','Type d’accompagnement'),rubric,el('label','Chapitre du cours à utiliser comme référence'),lessonSelect,el('label','Énoncé'),q,el('label','Réponse du candidat'),a,make,copy,out,open,el('p','Limite technique : cette version est une PWA statique. Elle prépare et transmet la consigne, mais ne possède pas de connexion API privée permettant de recevoir automatiquement la réponse de l’IA dans l’application. Une passerelle serveur sécurisée sera nécessaire pour une correction IA intégrée.','muted'));
   }
  }
  cycleSel.onchange=showSubjects;showSubjects();
