@@ -1,48 +1,26 @@
-ÉLITE DE DEMAIN — VERSION 17
+ÉLITE DE DEMAIN — VERSION 21.1 (CORRECTIONS ET COURS DU PROFESSEUR)
 
-Cette version conserve la base de présélection et améliore l’espace d’admissibilité.
+MODIFICATIONS DE CETTE VERSION
+- Explications de QCM reprises pour correspondre à la réponse correcte de chaque question.
+- Les corrections détaillées existantes sont conservées ; les questions de culture générale et de connaissance du monde reçoivent une explication contextualisée par thème.
+- Fusion de « Culture générale » et « Connaissance du monde » en une seule matière de présélection : « Culture générale et connaissance du monde ».
+- La banque complète est également accessible dans l’admissibilité du cycle moyen, sous « Monde contemporain ».
+- Les leçons vidéo reprennent désormais le texte extrait de toutes les pages du chapitre, jusqu’à la page précédant le chapitre suivant. La durée est calculée selon le volume réel ; aucune limite de cinq minutes n’interrompt le cours.
+- Le texte intégral est affiché écran par écran et synchronisé avec la narration.
+- Le lecteur propose les voix françaises installées sur le téléphone et privilégie une voix masculine lorsqu’elle est disponible. Le réglage de voix, de débit et de hauteur donne une tonalité plus grave.
+
+LIMITATION AUDIO À CONNAÎTRE
+La voix est produite par le moteur de synthèse vocale du téléphone (Android/navigateur). L’application peut sélectionner une voix masculine française installée et régler sa hauteur et son débit, mais elle ne peut pas fabriquer à elle seule une voix humaine de professeur réellement expressive. Pour obtenir une voix masculine naturelle et imposante, installer une voix française masculine de qualité dans les paramètres de synthèse vocale Android, ou intégrer ultérieurement des fichiers audio professionnels / un service vocal dédié. La disponibilité des voix varie selon l’appareil.
 
 COURS ET SUPPORTS
-- Cinq supports PDF originaux intégrés.
-- Accès aux chapitres et aux pages des exercices.
-- 27 leçons vidéo pédagogiques, une par chapitre ou partie identifiée dans les supports.
-- Le lecteur affiche le texte par écrans successifs et le lit avec la synthèse vocale française de l’appareil.
-- Commandes : lire, pause, reprendre, précédent, suivant et arrêter.
-- Durée indicative calculée selon le nombre de mots ; elle dépend de la vitesse et de la voix installée. Les chapitres courts peuvent durer moins de cinq minutes.
-- Les extraits affichés proviennent des supports PDF fournis. Ils ne remplacent pas la lecture intégrale des documents originaux.
+- Les supports PDF originaux restent inclus.
+- Les leçons sont découpées en écrans successifs pour garder le texte lisible et synchronisé avec l’audio.
+- Les commandes de lecture, pause, reprise, précédent, suivant et arrêt sont conservées.
+- Les cours restent consultables dans les PDF originaux.
 
-MATIÈRES ET CYCLES
-- Droit administratif : cycles moyen supérieur et supérieur.
-- Droit constitutionnel : cycles moyen supérieur et supérieur.
-- PECOS : cycles moyen supérieur et supérieur.
-- Note de synthèse : cycle supérieur.
-- Résumé et contraction de texte : cycle moyen supérieur.
-- Le cycle moyen ne dispose pas encore d’un support d’admissibilité transmis.
-
-TRAITEMENT IA
-L’application prépare une consigne contextualisée à copier dans ChatGPT. Une correction intégrée et automatique nécessite une passerelle serveur/API sécurisée. Aucune clé secrète n’est stockée dans l’application.
-
-ACTUALITÉS
-La veille interroge le service GDELT pour des articles récents sur la Côte d’Ivoire, l’Afrique et l’international. Elle nécessite Internet et dépend de la disponibilité du service externe.
-
-HORS LIGNE
-Les PDF et fichiers de cours sont inclus dans le cache PWA après le premier chargement. La synthèse vocale dépend des voix disponibles sur l’appareil ; les actualités nécessitent une connexion.
-
-INSTALLATION
-Décompresser l’archive sur un hébergement HTTPS ou un serveur local compatible PWA, puis ouvrir index.html via cet hébergement. Pour une expérience complète, utiliser Chrome ou un navigateur Android compatible avec SpeechSynthesis.
+HORS LIGNE ET INSTALLATION
+Les documents et fichiers inclus sont disponibles après mise en cache de l’application. La synthèse vocale dépend des voix installées sur l’appareil. La veille d’actualité et l’assistant IA nécessitent une connexion Internet.
+Décompresser l’archive sur un hébergement HTTPS ou un serveur local compatible PWA, puis ouvrir index.html via cet hébergement. Après mise en ligne, fermer puis rouvrir l’application ou actualiser afin que le nouveau cache version 21.1 soit chargé.
 
 IMPORTANT
-Les années et cycles indiqués dans les documents sources sont conservés. Vérifier les programmes et modalités officiels de la session de concours concernée.
-
-
-VERSION 18 — PROFESSEUR ORAL VOCAL
-- Entraînement oral par chapitre à partir des extraits des supports fournis.
-- Questions lues à voix haute, réponses par microphone si le navigateur le permet, ou saisie au clavier.
-- Bilan indicatif fondé sur la longueur et la présence de mots-clés du support. Ce n’est pas une correction sémantique par IA distante.
-- La reconnaissance vocale peut nécessiter Internet et une autorisation microphone.
-
-
-VERSION 19 — CORRECTIONS
-- Tous les fichiers sont à la racine (aucun dossier).
-- Lecteur PDF intégré (PDF.js 3.11.174, licence Apache 2.0).
-- Mode hors ligne, défis, lecture audio, micro et actualités corrigés.
+Les explications s’appuient sur les données présentes dans la banque. Vérifier les données historiques, institutionnelles et les modalités du concours auprès des sources officielles lorsque le programme évolue.

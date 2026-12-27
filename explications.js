@@ -26,6 +26,21 @@ function expliquer(q){
   else if(/Combien/.test(enonce))regle='Comptez par rangées ou par types pour ne rien oublier, puis, pour une suite, mesurez l’écart d’une case à la suivante.';
   else if(/nom/.test(enonce))regle='Observez le nombre de côtés, puis leurs longueurs et les angles. Choisissez le nom le plus précis : un carré est aussi un rectangle et un losange.';
   else regle='Examinez séparément chaque caractéristique (forme, orientation, nombre, remplissage), ligne par ligne puis colonne par colonne.';
+ }else if(matiere==='Culture générale et connaissance du monde'){
+  const repNorm=rep.toLocaleLowerCase('fr-FR');
+  const t=String(theme||'').toLocaleLowerCase('fr-FR');
+  let domaine='Ce repère appartient à la culture générale : il faut associer précisément le fait demandé à sa réponse.';
+  if(/côte d’ivoire|ivoir|afrique/.test(t))domaine='Ce repère concerne l’histoire, les institutions, la géographie ou les réalités africaines et ivoiriennes. Pour répondre correctement, il faut replacer le fait dans son contexte national ou régional et ne pas le confondre avec un événement ou une institution d’un autre pays.';
+  else if(/onu|organisation|institution|droit/.test(t))domaine='La question porte sur le rôle ou la compétence d’une institution. La bonne méthode consiste à associer chaque organisation à sa mission précise, à son domaine d’intervention et, lorsque cela est demandé, à son cadre géographique.';
+  else if(/guerre|histoire|préhistoire|europe|asie|amérique|états-unis/.test(t))domaine='La question vérifie un repère historique. Il faut mémoriser ensemble l’événement, sa date et ses acteurs, puis le situer dans la période historique correspondante.';
+  else if(/géographie|agriculture|environnement|océanie|peuples/.test(t))domaine='La question vérifie un repère géographique ou environnemental. Il faut relier le lieu, le phénomène et la caractéristique demandée, en distinguant les régions et les pays qui peuvent être facilement confondus.';
+  else if(/science|médecine|technologie|numérique/.test(t))domaine='La question vérifie une connaissance scientifique ou technique. Il faut associer correctement la découverte, l’invention ou le concept à son auteur, à son fonctionnement ou à son domaine d’application.';
+  else if(/philosophie|penseur/.test(t))domaine='La question porte sur l’histoire des idées. Il faut relier chaque auteur à son œuvre, à sa thèse ou au courant auquel il est associé, sans attribuer une œuvre à un autre penseur.';
+  else if(/éducation/.test(t))domaine='La question concerne le système éducatif et ses institutions. Il faut distinguer les diplômes, les établissements de formation et leurs missions.';
+  const demande=enonce.replace(/#|\s*\?\s*$/g,'').replace(/\s+/g,' ').trim();
+  regle=`Repère évalué : « ${demande} ». La réponse attendue est « ${rep} ». ${domaine} Apprends ce fait avec son thème : cela permet de le retrouver et de l’utiliser dans une question de concours ou dans une dissertation.`;
+ }else if(matiere==='Mathématiques'||matiere==='Logique'){
+  if(!base||base.length<35)regle=`Pour justifier la réponse, reprends les données de l’énoncé, identifie l’opération ou la règle logique applicable, puis vérifie que le résultat obtenu correspond exactement à « ${rep} ».`;
  }else if(matiere==='Français'){
   if(theme==='Conjugaison'){const t=Object.keys(TEMPS).find(x=>enonce.includes(x));regle='1. Repérez le sujet. 2. Repérez le verbe et le temps. 3. Choisissez la terminaison de cette personne.\n'+(TEMPS[t]||'')}
   else if(theme==='Homophones'){const h=HOMO.find(x=>x[0].test(rep));regle=h?h[1]+' Faites toujours le test de remplacement.':'Remplacez le mot par une autre forme pour identifier sa nature.'}
@@ -38,6 +53,6 @@ function expliquer(q){
   else if(theme==='Orthographe')regle='Découpez le mot en syllabes, épelez-le, puis rapprochez-le d’un mot de la même famille. Écrivez-le plusieurs fois de mémoire.';
   else if(theme==='Nature des mots')regle='Un nom désigne un être, une chose ou une idée et accepte un article ; un verbe se conjugue ; un adjectif qualifie un nom ; un adverbe est invariable.';
  }
- const just=base&&!/^(Méthode :|Observez ce qui)/.test(base)?`\n\n💡 Pourquoi : ${base}`:'';
+ const just=base&&!/^(Méthode :|Observez ce qui)/.test(base)&&!(matiere==='Culture générale et connaissance du monde'&&/^✅?\s*Bonne réponse\s*:/i.test(base))?`\n\n💡 Pourquoi : ${base}`:'';
  return tete+just+(regle?`\n\n📘 À retenir : ${regle}`:'');
 }

@@ -1,4 +1,4 @@
-const CACHE='elite-demain-v21';
+const CACHE='elite-demain-v21-2';
 const FILES=['./','./index.html','./questions.js','./francais.js','./francais2.js','./anglais.js','./culture.js','./figures.js','./explications.js','./pieges.js','./pieges2.js','./portails.js','./video-lessons.js','./lecteur.js','./sog-ENA-2027.pdf','./monde.js','./monde-geo.js','./pdf.min.js','./pdf.worker.min.js','./manifest.webmanifest','./icone-192.png','./icone-512.png','./icone-masque-512.png','./elite-de-demain-accueil.webp','./droit-administratif-ENA-2026.pdf','./droit-constitutionnel-ENA-2026.pdf','./pecos-ENA-2026.pdf','./note-de-synthese-ENA-2026.pdf','./resume-contraction-texte-ENA-2026.pdf'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.filter(f=>!f.endsWith('.pdf'))).then(()=>Promise.allSettled(FILES.filter(f=>f.endsWith('.pdf')).map(f=>c.add(f))))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('elite-demain-')&&n!==CACHE).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
