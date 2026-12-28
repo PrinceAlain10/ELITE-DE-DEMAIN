@@ -23,3 +23,13 @@ VERSION 21.5 — COURS DU PROFESSEUR
 - Mention explicite « Phrase lue par le professeur » au-dessus du passage prononcé.
 - Le passage affiché correspond au texte transmis à la synthèse vocale.
 - Cache de l'application renouvelé pour forcer le chargement des fichiers mis à jour.
+
+
+VERSION 21.6
+- Titres du cours repérés d'après le gras des PDF et surlignés.
+- Lecture phrase par phrase : la phrase prononcée défile à l'écran.
+- Cache renouvelé : elite-demain-v21-6.
+
+VERSION 21.7
+- Cours du professeur ajouté pour le SOG, découpé en 19 leçons selon le plan du support.
+- Cache renouvelé : elite-demain-v21-7.

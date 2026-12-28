@@ -100,34 +100,70 @@ ADMISSIBILITE.forEach(c=>c.matieres.push({nom:'Sujet d’ordre général (SOG)',
     });
     return out.length?out:[propre];
    }
-   function loadLesson(i){voix++;if('speechSynthesis'in window)speechSynthesis.cancel();playing=false;idx=0;const l=lessons[i];slides=splitSlides(l.text);title.textContent=l.title;meta.textContent=`${l.words} mots · environ ${Math.max(5,Math.round(l.words/105))} min · pages ${l.page} à ${l.pageEnd||l.page} du support`;
+   function decouperPhrases(text,file,blocs){
+    if(blocs){
+      let titre='';const unites=[];
+      blocs.forEach(b=>{
+        if(b.h){titre=b.h;unites.push({titre,texte:b.h,estTitre:true});return}
+        const protege=b.p.replace(/(^|[\s(])(M|MM|Dr|Me|Pr|art|cf|p|[A-Z]|[IVX]{1,5}|\d{1,2})\./g,'$1$2\u0001');
+        (protege.match(/.*?(?:[.!?…]+[»”]?(?=\s|$)|;(?=\s|$)|$)/g)||[]).forEach(p=>{const x=p.replace(/\u0001/g,'.').trim();if(/[A-Za-zÀ-ÿ0-9]/.test(x))unites.push({titre,texte:x})});
+      });
+      return unites;
+    }
+    let t=(text||'').split(/\n\s*EXPLICATION DU PROFESSEUR[\s—-]*/i)[0].replace(/\s+/g,' ').trim();
+    // Repère les titres du support, les plus longs d'abord pour éviter les recoupements.
+    const zones=[];
+    [...((typeof TITRES_COURS!=='undefined'&&TITRES_COURS[file])||[])].sort((a,b)=>b.length-a.length).forEach(titre=>{
+      const motif=titre.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/ /g,'\\s*');
+      const re=new RegExp(motif,'g');let m;
+      while((m=re.exec(t))){
+        const debut=m.index,fin=debut+m[0].length,avant=t.slice(0,debut).trimEnd(),apres=t.slice(fin).trimStart();
+        const marque=/^(?:CHAPITRE|SECTION|SOUS|PARAG|PARG|[IVX]{1,5}\s*[-.):—]|[A-H]\s*[-.)]|\d{1,2}\s*[-.)])/i.test(titre);
+        const capitales=titre===titre.toUpperCase();
+        const borne=!avant||/[.!?:;»]$/.test(avant)||zones.some(z=>t.slice(z[1],debut).trim()==='')||marque||capitales;
+        const suite=!apres||/^[A-ZÀ-ÜŒ«•\-–\d]/.test(apres);
+        if(borne&&suite&&!zones.some(z=>debut<z[1]&&fin>z[0]))zones.push([debut,fin]);
+      }
+    });
+    zones.sort((a,b)=>a[0]-b[0]);
+    const unites=[];let titre='',pos=0;
+    const ajouter=bloc=>{
+      // Les points des abréviations et des numéros ne terminent pas une phrase.
+      const protege=bloc.replace(/(^|[\s(])(M|MM|Dr|Me|Pr|art|Art|cf|p|[A-Z]|[IVX]{1,5}|\d{1,2})\./g,'$1$2\u0001').replace(/([IVX\d])-\./g,'$1-\u0001');
+      (protege.match(/.*?(?:[.!?…]+[»”)]?(?=\s|$)|;(?=\s|$)|$)/g)||[]).forEach(p=>{const x=p.replace(/\u0001/g,'.').trim();if(/[A-Za-zÀ-ÿ0-9]/.test(x))unites.push({titre,texte:x})});
+    };
+    zones.forEach(([a,b])=>{ajouter(t.slice(pos,a));titre=t.slice(a,b).trim();unites.push({titre,texte:titre,estTitre:true});pos=b});
+    ajouter(t.slice(pos));
+    return unites;
+   }
+   function loadLesson(i){voix++;if('speechSynthesis'in window)speechSynthesis.cancel();playing=false;idx=0;const l=lessons[i];slides=decouperPhrases(l.text,current.file,l.blocs);title.textContent=l.title;meta.textContent=`${l.words} mots · environ ${Math.max(5,Math.round(l.words/105))} min · pages ${l.page} à ${l.pageEnd||l.page} du support`;
     pedagogy.replaceChildren();
     const sourceParagraphs=splitSlides(l.text);
-    const headings=sourceParagraphs.filter(p=>p.split(/\s+/).length<=18 && ( /^(?:[IVXLCDM]+\s*[-.)—:]|CHAPITRE|SECTION|PARAGRAPHE|A\)|B\)|1[.)]|2[.)])/i.test(p) || (p.length<100&&!/[.!?]$/.test(p))));
+    const headings=slides.filter(u=>u.estTitre).map(u=>u.texte);
     const examples=sourceParagraphs.filter(p=>/\b(exemple|illustration|cas pratique|à titre d’exemple|notamment)\b/i.test(p));
     if(headings.length){pedagogy.append(el('h5','Plan du support original'));const plan=el('ol',undefined,'video-plan');headings.forEach(h=>plan.append(el('li',h)));pedagogy.append(plan)}
     if(examples.length){pedagogy.append(el('h5','Exemples réellement présents dans le cours'));examples.slice(0,4).forEach(p=>{const ex=el('blockquote',p,'video-example');pedagogy.append(ex)})}
     if(!headings.length&&!examples.length)pedagogy.append(el('p','Cette partie est présentée selon les paragraphes du document original. Aucun plan ou exemple supplémentaire n’est inventé.','muted'));
     pdf.href=current.file+'#page='+l.page+'&view=FitH';showSlide();status.textContent='Leçon chargée. Appuie sur « Lire le cours » pour suivre les explications du professeur.'}
    function showSlide(){
-    const passage=slides[idx]||'Leçon terminée.';
-    // Distinguer visuellement le titre du paragraphe, sans modifier le texte du support.
-    const lignes=passage.split(/\\n+/).map(x=>x.trim()).filter(Boolean);
-    const premiere=lignes[0]||'';
-    const estTitre=lignes.length>1 && premiere.length<150 &&
-      (/^(?:INTRODUCTION|CONCLUSION|CHAPITRE|SECTION|SOUS-SECTION|PARAGRAPHE|I{1,3}|IV|V?I{0,3}|IX|X{1,3})\\b/i.test(premiere) ||
-       (!/[.!?]$/.test(premiere) && premiere.split(/\\s+/).length<=16));
-    slideHeading.textContent=estTitre?premiere:'';
-    slideHeading.hidden=!estTitre;
-    slideText.textContent=estTitre?lignes.slice(1).join('\\n\\n'):passage;
-    readingLabel.textContent='Phrase lue par le professeur :';
-    count.textContent=`Écran ${Math.min(idx+1,slides.length)} / ${slides.length}`;
+    const u=slides[idx],avant=slides[idx-1],apres=slides[idx+1];
+    slideHeading.textContent=u?u.titre:'';
+    slideHeading.hidden=!u||!u.titre;
+    slideHeading.classList.toggle('en-lecture',!!(u&&u.estTitre));
+    readingLabel.textContent=u&&u.estTitre?'Titre lu par le professeur':'Phrase lue par le professeur';
+    const ligne=(x,c)=>el('p',x,c);
+    slideText.replaceChildren();
+    if(avant&&!avant.estTitre)slideText.append(ligne(avant.texte,'video-phrase-voisine'));
+    if(!u)slideText.append(ligne('Leçon terminée.','video-phrase-active'));
+    else if(!u.estTitre)slideText.append(ligne(u.texte,'video-phrase-active'));
+    if(apres&&!apres.estTitre)slideText.append(ligne(apres.texte,'video-phrase-voisine'));
+    count.textContent=`Phrase ${Math.min(idx+1,slides.length)} / ${slides.length}`;
     progress.value=slides.length?Math.round((idx/slides.length)*100):0;
    }
    function textePourLaVoix(t){const unites={'I':'un','II':'deux','III':'trois','IV':'quatre','V':'cinq','VI':'six','VII':'sept','VIII':'huit','IX':'neuf','X':'dix','XI':'onze','XII':'douze'};return t.split('\n').map(l=>{let m=l.match(/^(\s*)(CHAPITRE|SECTION|SOUS-SECTION|PARAGRAPHE|PARAG|PARG)\s+([IVXLCDM]+)(\s*[-–—:.)]\s*.*)$/i);if(m){const n=unites[m[3].toUpperCase()]||m[3];const mot=/^CHAPITRE$/i.test(m[2])?'Chapitre':/^SECTION$/i.test(m[2])?'Section':/^SOUS-SECTION$/i.test(m[2])?'Sous-section':'Grand';return m[1]+mot+' '+n+m[4].replace(/^\s*[-–—:.)]\s*/,'. ')}m=l.match(/^(\s*)([IVXLCDM]{1,12})\s*[-–—.]\s*(\d+(?:[-.]\d+)*)(?:\s*[-–—.]\s*)(.*)$/);if(m){const n=unites[m[2].toUpperCase()]||m[2],parts=m[3].split(/[-.]/).map(x=>unites[x]||x);return m[1]+'Grand '+n+', '+parts.map((x,i)=>(i?'sous-point ':'point ')+x).join(', ')+'. '+m[4]}m=l.match(/^(\s*)([IVXLCDM]{1,12})\s*[-–—:]\s*(.+)$/);if(m){const n=unites[m[2].toUpperCase()]||m[2];return m[1]+'Grand '+n+'. '+m[3]}return l}).join('\n').replace(/\b(I{1,3}|IV|V?I{0,3}|IX|X)\s*:/g,(x,r)=>'grand '+(unites[r]||r)+ ' :')};
-   function speak(){if(!('speechSynthesis'in window)){status.textContent='La synthèse vocale n’est pas disponible sur cet appareil. Le texte reste consultable à l’écran.';return}if(idx>=slides.length){playing=false;status.textContent='Cours terminé. Relis les idées essentielles puis passe aux exercices.';progress.value=100;return}showSlide();const u=new SpeechSynthesisUtterance(textePourLaVoix(slides[idx]));u.lang='fr-FR';u.rate=0.91;u.pitch=0.72;const voices=speechSynthesis.getVoices().filter(x=>x.lang&&x.lang.toLowerCase().startsWith('fr'));let v=null;if(voiceChooser.value!=='auto'&&availableVoices[Number(voiceChooser.value)])v=availableVoices[Number(voiceChooser.value)];else v=voices.find(x=>malePattern.test(x.name))||voices.find(x=>/fr-fr/i.test(x.lang))||voices[0];if(v)u.voice=v;const moi=++voix;u.onend=()=>{if(playing&&moi===voix){idx++;speak()}};u.onerror=()=>{if(moi!==voix)return;playing=false;status.textContent='Lecture audio interrompue. Tu peux reprendre ou lire le texte affiché.'};speechSynthesis.speak(u);status.textContent='Lecture du passage '+(idx+1)+' sur '+slides.length+' : « '+(slides[idx]||'').slice(0,110)+(slides[idx]&&slides[idx].length>110?'…':'')+' » — voix : '+(v?v.name:'voix française du système')+'.'}
+   function speak(){if(!('speechSynthesis'in window)){status.textContent='La synthèse vocale n’est pas disponible sur cet appareil. Le texte reste consultable à l’écran.';return}if(idx>=slides.length){playing=false;status.textContent='Cours terminé. Relis les idées essentielles puis passe aux exercices.';progress.value=100;return}showSlide();const u=new SpeechSynthesisUtterance(textePourLaVoix(slides[idx].texte));u.lang='fr-FR';u.rate=0.91;u.pitch=0.72;const voices=speechSynthesis.getVoices().filter(x=>x.lang&&x.lang.toLowerCase().startsWith('fr'));let v=null;if(voiceChooser.value!=='auto'&&availableVoices[Number(voiceChooser.value)])v=availableVoices[Number(voiceChooser.value)];else v=voices.find(x=>malePattern.test(x.name))||voices.find(x=>/fr-fr/i.test(x.lang))||voices[0];if(v)u.voice=v;const moi=++voix;u.onend=()=>{if(playing&&moi===voix){idx++;speak()}};u.onerror=()=>{if(moi!==voix)return;playing=false;status.textContent='Lecture audio interrompue. Tu peux reprendre ou lire le texte affiché.'};speechSynthesis.speak(u);status.textContent='Voix : '+(v?v.name:'voix française du système')+'.'}
    play.onclick=()=>{if(!slides.length)return;if(!('speechSynthesis'in window)){status.textContent='La synthèse vocale n’est pas disponible sur cet appareil. Le texte reste consultable à l’écran.';return}voix++;speechSynthesis.cancel();speechSynthesis.resume();if(idx>=slides.length)idx=0;playing=true;speak()};
-   pause.onclick=()=>{if('speechSynthesis'in window){voix++;speechSynthesis.cancel();playing=false;status.textContent='Lecture en pause. « Commencer le cours » reprend à cet écran.'}};
+   pause.onclick=()=>{if('speechSynthesis'in window){voix++;speechSynthesis.cancel();playing=false;status.textContent='Lecture en pause. « Commencer le cours » reprend à cette phrase.'}};
    stop.onclick=()=>{voix++;if('speechSynthesis'in window)speechSynthesis.cancel();playing=false;idx=0;showSlide();status.textContent='Lecture arrêtée.'};
    next.onclick=()=>{voix++;const wasPlaying=playing;playing=false;if('speechSynthesis'in window)speechSynthesis.cancel();idx=Math.min(idx+1,slides.length-1);showSlide();if(wasPlaying){playing=true;speak()}};
    prev.onclick=()=>{voix++;if('speechSynthesis'in window)speechSynthesis.cancel();idx=Math.max(0,idx-1);showSlide();if(playing)speak()};

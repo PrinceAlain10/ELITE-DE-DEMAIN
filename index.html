@@ -92,7 +92,7 @@ const repondre=answer;answer=function(n,a){const deja=chosen!==null;repondre(n,a
 // Figures, et lecture de l'explication à voix haute
 const dessiner=draw;draw=function(){dessiner();const f=list[i][7];if(f){$('figure').innerHTML=f;$('figure').classList.remove('hidden')}};
 const corriger=answer;answer=function(n,a){const deja=chosen!==null;corriger(n,a);if(deja||exam||!('speechSynthesis' in window))return;const b=document.createElement('button');b.type='button';b.textContent='🔊 Écouter l’explication';b.onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(list[i][5]);u.lang='fr-FR';speechSynthesis.speak(u)};$('feedback').append(' ',b)};
-</script><script src="pdf.min.js"></script><script src="lecteur.js"></script><script src="video-lessons.js"></script><script src="portails.js"></script></body></html>
+</script><script src="pdf.min.js"></script><script src="lecteur.js"></script><script src="video-lessons.js"></script><script src="titres.js"></script><script src="sog-cours.js"></script><script src="portails.js"></script></body></html>
 
 <style>
 /* V21.4 — cours par paragraphes et accompagnement du professeur */
@@ -115,4 +115,16 @@ const corriger=answer;answer=function(n,a){const deja=chosen!==null;corriger(n,a
 .video-slide-heading[hidden]{display:none}
 .video-reading-label{display:block;margin:0 0 8px;color:#9fd9ff;font-size:.82rem;font-weight:800;letter-spacing:.035em;text-transform:uppercase}
 .video-slide-text{color:#fff;font-size:clamp(1rem,2.5vw,1.2rem);font-weight:500;line-height:1.8;white-space:pre-line;text-align:left}
+</style>
+
+<style>
+/* V21.6 — titres mis en évidence et phrases qui défilent */
+.video-slide-heading{background:#e8b84b;color:#14213d;border:0;border-radius:10px;padding:12px 14px}
+.video-slide-heading.en-lecture{font-size:clamp(1.4rem,4.5vw,2rem);box-shadow:0 0 0 4px #fff;animation:phrase-entre .4s ease}
+.video-slide-text p{margin:10px 0}
+.video-slide-text .video-phrase-voisine{opacity:.38;font-size:.88em}
+.video-slide-text .video-phrase-active{font-size:clamp(1.15rem,3.6vw,1.5rem);font-weight:700;border-left:4px solid #5bd39a;padding-left:12px;animation:phrase-entre .4s ease}
+.video-plan li{font-weight:700;color:#0b1f4d}
+@keyframes phrase-entre{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.video-slide-heading.en-lecture,.video-phrase-active{animation:none!important}}
 </style>
